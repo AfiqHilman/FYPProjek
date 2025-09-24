@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8">
+  <title>Building Calculator</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 20px; background: #f9f9f9; }
+    h2 { margin-top: 10px; }
+    .toolbar { margin-bottom: 20px; }
+    .btn {
+      padding: 8px 14px;
+      margin-right: 8px;
+      margin-top: 20px;
+      border-radius: 6px;
+      border: 1px solid #333;
+      cursor: pointer;
+    }
+    .btn.ghost { background: #fff; color: #333; }
+    .btn.primary { background: #2e7d32; color: #fff; border-color: #2e7d32; margin-top: 20px; }
+    .hidden { display: none; }
+    .section {
+      background: #fff;
+      padding: 15px;
+      border-radius: 8px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+      margin-bottom: 20px;
+    }
+    label { display:block; margin-top:8px; }
+    input { padding:4px; margin-top:3px; width:100%; max-width:200px; }
+    .out {
+      background:#eee;
+      margin-top:10px;
+      padding:10px;
+      white-space:pre-line;
+      border-radius:6px;
+    }
+    .ok { color: green; font-weight:bold; }
+    .err { color: red; font-weight:bold; }
+
+    .project-label {
+      display: block;        
+      margin: 20px 0;        
+      font-weight: bold;     
+    }
+
+  .projectName {
+    margin-left: 10px;      
+    margin-bottom: 30px;
+    padding: 5px;          
+    }
+    
+  </style>
+</head>
+<body>
+  <!-- Tajuk Besar -->
+  <h1>Building Calculator</h1>
+
+  <label>Project Name: 
+  <input id="projectName" type="text" placeholder="Enter project name">
+</label>
+
+  <!-- Butang Pilihan -->
+<div class="toolbar">
+  <button class="btn primary" id="btnConcrete">Concrete</button>
+  <button class="btn ghost" id="btnRebar">Rebar</button>
+  <button class="btn ghost" id="btnFormworkColumn">Formwork Column</button>
+  <button class="btn ghost" id="btnFormworkUGB">Formwork Upper Ground Beam</button>
+  <button class="btn ghost" id="btnFormworkGB">Formwork Ground Beam</button>
+  <button class="btn ghost" id="btnFormworkFoundation">Formwork Foundation</button>
+  <button class="btn ghost" id="btnFormwork">Formwork</button>
+  <button class="btn ghost" id="btnCeiling">Ceiling Finishes</button>
+  <button class="btn ghost" id="btnFloor">Floor Finishes</button>
+  <button class="btn ghost" id="btnWallExt">Wall Finishes External</button>
+  <button class="btn ghost" id="btnWallInt">Wall Finishes Internal</button>
+</div>
+
+  <!-- Kira Konkrit -->
+ <div class="section" id="sectionConcrete">
+  <h2>Concrete Calculation</h2>
+  <label>Length (m) <input id="concreteLength" type="number"></label>
+  <label>Width <input id="concreteWidth" type="number"></label>
+  <label>Height <input id="concreteHeight" type="number" step="0.01"></label>
+  <label>Wastage % <input id="concreteWaste" type="number" value="0"></label>
+  <label>Concrete Price (RM/m³) <input id="concretePrice" type="number"></label>
+  <button class="btn primary" id="calcConcrete">Count Concrete</button>
+  <div class="out" id="concreteOut">Result is shown here</div>
+  <div id="concreteMsg"></div>
+</div>
+
+  <!-- Kira Bar Tetulang -->
+ <div class="section hidden" id="sectionRebar">
+  <h2>Rebar Calculation</h2>
+  <label>Length (m) <input id="rebarLength" type="number"></label>
+  <label>Lap <input id="rebarLap" type="number"></label>
+  <label>Bend <input id="rebarBend" type="number" value="0"></label>
+  <label>Hook <input id="rebarHook" type="number"></label>
+  <label>Steel Weight (kg) <input id="rebarWeight" type="number"></label>
+  <label>Steel Price (RM/kg) <input id="rebarPrice" type="number" step="0.01"></label>
+  <button class="btn primary" id="calcRebar">Count Rebar</button>
+  <div class="out" id="rebarOut">Result is shown here</div>
+  <div id="rebarMsg"></div>
+</div>
+
+  <!-- Kira Formwork Column -->
+  <div class="section hidden" id="sectionFormworkColumn">
+  <h2>Formwork Column Calculation</h2>
+  <label>Girth <input id="formColGirth" type="number"></label>
+  <label>Formwork (Timber) Price (RM) <input id="formColPrice" type="number"></label>
+  <button class="btn primary" id="calcFormCol">Count Formwork Column</button>
+  <div class="out" id="formColOut">Result is shown here</div>
+  <div id="formColMsg"></div>
+</div>
+
+  <!-- Kira Formwork Upper Ground Beam -->
+<div class="section hidden" id="sectionFormworkUGB">
+  <h2>Formwork Upper Ground Beam Calculation</h2>
+  <label>Side Length (L+R) <input id="formUGBSide" type="number"></label>
+  <label>Soffit Length <input id="formUGBSoffit" type="number"></label>
+  <label>Timber Price <input id="formUGBPrice" type="number"></label>
+  <button class="btn primary" id="calcFormUGB">Count Formwork Upper Ground Beam</button>
+  <div class="out" id="formUGBOut">Result is shown here</div>
+  <div id="formUGBMsg"></div>
+</div>
+
+  <!-- Kira Formwork Ground Beam-->
+<div id="sectionFormworkGB" class="section hidden"> 
+  <h2>Formwork Ground Beam Calculation</h2>
+  <label>Side Length (L+R) <input id="formGBSide" type="number"></label>
+  <label>Timber Price <input id="formGBPrice" type="number"></label>
+  <button class="btn primary" id="calcFormGB">Count Formwork Ground Beam</button>
+  <div class="out" id="formGBOut">Result is shown here</div>
+  <div id="formGBMsg"></div>
+</div>
+
+  <!-- Kira Formwork Foundation -->
+<div id="sectionFormworkFoundation" class="section hidden">
+  <h2>Formwork Foundation Calculation</h2>
+  <label>Girth <input id="formFoundGirth" type="number"></label>
+  <label>Timber Price <input id="formFoundPrice" type="number"></label>
+  <button class="btn primary" id="calcFormFound">Count Formwork Foundation</button>
+  <div class="out" id="formFoundOut">Result is shown here</div>
+  <div id="formFoundMsg"></div>
+</div>
+
+  <!-- Kira Formwork -->
+<div id="sectionFormwork" class="section hidden">
+  <h2>General Formwork Calculation</h2>
+  <label>Length <input id="formLength" type="number"></label>
+  <label>Width <input id="formWidth" type="number"></label>
+  <label>Price <input id="formPrice" type="number"></label>
+  <button class="btn primary" id="calcForm">Count Formwork</button>
+  <div class="out" id="formOut">Result is shown here</div>
+  <div id="formMsg"></div>
+ 
+</div> 
+
+  <!-- Kira Finsihing Siling -->
+<div id="sectionCeiling" class="section hidden"> 
+  <h2>Ceiling Finishes Calculation</h2>
+  <label>Length (m) <input id="ceilLength" type="number" step="0.01"></label>
+  <label>Width (m) <input id="ceilWidth" type="number" step="0.01"></label>
+  <label>Type 
+    <select id="ceilType">
+      <option value="plastering" data-price="25">Plastering (RM25/m²)</option>
+      <option value="gypsum" data-price="35">Gypsum Board (RM35/m²)</option>
+      <option value="acoustic" data-price="45">Acoustic Ceiling (RM45/m²)</option>
+    </select>
+  </label>
+  <button class="btn primary" id="calcCeil">Calculate Ceiling Finishes</button>
+  <div class="out" id="ceilOut">Result will be shown here</div>
+  <div id="ceilMsg"></div>
+</div>
+
+  <!-- Kira Finishing Lantai -->
+<div id="sectionFloor" class="section hidden">
+  <h2>Floor Finishes Calculation</h2>
+  <label>Length (m) <input id="floorLength" type="number"></label>
+  <label>Width (m) <input id="floorWidth" type="number"></label>
+  <label>Skirting <input id="floorSkirting" type="number"></label>
+  <label>Drop <input id="floorDrop" type="number"></label>
+  <label>Finish Type 
+    <select id="floorType">
+      <option value="tiling" data-price="25">Tiling (RM25/m²)</option>
+      <option value="slab" data-price="35">Slab (RM35/m²)</option>
+    </select>
+  </label>
+  <button class="btn primary" id="calcFloor">Calculate Floor Finishes</button>
+  <div class="out" id="floorOut">Result will be shown here</div>
+  <div id="floorMsg"></div>
+</div>
+
+  <!-- Kira Finishing Dinding luaran -->
+<div id="sectionWallExt" class="section hidden"> 
+  <h2>Wall Finishes (External) Calculation</h2>
+  <label>Length (m) <input id="wallExtLength" type="number"></label>
+  <label>Width (m) <input id="wallExtWidth" type="number"></label>
+  <label>Damp Proof Membrane (m) <input id="wallExtDPM" type="number"></label>
+  <label>Coating <input id="wallExtCoating" type="number"></label>
+  <label>Finish Type 
+    <select id="wallExtType">
+      <option value="tiling" data-price="25">Tiling (RM25/m²)</option>
+      <option value="plastering" data-price="35">Plastering (RM35/m²)</option>
+      <option value="painting" data-price="15">Painting (RM15/m²)</option>
+    </select>
+  </label>
+  <label>Price <input id="wallExtPrice" type="number"></label>
+  <button class="btn primary" id="calcWallExt">Calculate Wall Finishes (External)</button>
+  <div class="out" id="wallExtOut">Result will be shown here</div>
+  <div id="wallExtMsg"></div>
+</div>
+
+  <!-- Kira Finishing Dinding Dalaman -->
+<div id="sectionWallInt" class="section hidden">
+  <h2>Wall Finishes (Internal) Calculation</h2>
+  <label>Length (m) <input id="wallIntLength" type="number"></label>
+  <label>Width (m) <input id="wallIntWidth" type="number"></label>
+  <label>Coating <input id="wallIntCoating" type="number"></label>
+  <label>Damp Proof Membrane (m) <input id="wallIntDPM" type="number"></label>
+  <label>Finish Type 
+    <select id="wallIntType">
+      <option value="tiling" data-price="25">Tiling (RM25/m²)</option>
+      <option value="plastering" data-price="35">Plastering (RM35/m²)</option>
+      <option value="painting" data-price="15">Painting (RM15/m²)</option>
+    </select>
+  </label>
+  <label>Price <input id="wallIntPrice" type="number"></label>
+  <button class="btn primary" id="calcWallInt">Calculate Wall Finishes (Internal)</button>
+  <div class="out" id="wallIntOut">Result will be shown here</div>
+  <div id="wallIntMsg"></div>
+</div>
+
+  <h3>Project Conclusion</h3>
+<div id="report">—</div>
+<p><strong>Total Cost: </strong> <span id="totalCost">RM0</span></p>
+<p><small>Last Updated: <span id="updatedAt">—</span></small></p>
+<button class="btn ghost" id="deleteProject">🗑 Delete Project</button>
+
+
+
+  <!-- JAVASCRIPT -->
+  <script>
+document.addEventListener("DOMContentLoaded", () => {
+  const $ = id => document.getElementById(id);
+  const read = id => parseFloat($(id)?.value) || 0;
+  const STATE = { currency: "RM", results: {} };
+  const fmt = n => STATE.currency + n.toFixed(2);
+
+  const projName = $("projectName");
+  const delBtn = $("deleteProject");
+
+  // --- Switch sections ---
+  function setMode(mode) {
+    document.querySelectorAll('.section').forEach(s => s.classList.add('hidden'));
+    document.querySelectorAll('.toolbar .btn').forEach(b => b.classList.replace('primary','ghost'));
+    $(mode).classList.remove('hidden');
+    $("btn" + mode.replace("section","")).classList.replace('ghost','primary');
+  }
+
+  // --- Update Ringkasan ---
+  function updateReport() {
+    const rpt = Object.entries(STATE.results).map(([k,v]) => {
+      return `<p><strong>${k}:</strong> ${v.detail}<br>Kos: ${fmt(v.cost)}</p>`;
+    }).join("");
+    $("report").innerHTML = rpt || "—";
+    const total = Object.values(STATE.results).reduce((a,b)=>a+b.cost,0);
+    $("totalCost").textContent = fmt(total);
+    $("updatedAt").textContent = new Date().toLocaleString();
+  }
+
+ // --- Config for each calculator ---
+const calcs = {
+  calcConcrete: () => {
+    const vol = read("concreteLength") * read("concreteWidth") * read("concreteHeight") * (1 + read("concreteWaste")/100);
+    const cost = vol * read("concretePrice");
+    STATE.results["Concrete"] = { detail:`Volume: ${vol.toFixed(2)} m³`, cost };
+    $("concreteOut").textContent = `Concrete Volume: ${vol.toFixed(2)} m³\nTotal Cost: ${fmt(cost)}`;
+    updateReport();
+  },
+  calcRebar: () => {
+    const len = read("rebarLength")+read("rebarLap")+read("rebarBend")+read("rebarHook");
+    const cost = read("rebarWeight") * read("rebarPrice");
+    STATE.results["Rebar"] = { detail:`Length: ${len.toFixed(2)} m`, cost };
+    $("rebarOut").textContent = `Rebar Length: ${len.toFixed(2)} m\nTotal Cost: ${fmt(cost)}`;
+    updateReport();
+  },
+  calcFormCol: () => {
+    const cost = read("formColGirth") * read("formColPrice");
+    STATE.results["Formwork Column"] = { detail:`Girth: ${read("formColGirth")} m`, cost };
+    $("formColOut").textContent = `Total Cost: ${fmt(cost)}`;
+    updateReport();
+  },
+  calcFormUGB: () => {
+    const cost = (read("formUGBSide")+read("formUGBSoffit")) * read("formUGBPrice");
+    STATE.results["Formwork Upper Ground Beam"] = { detail:`Side+Soffit: ${read("formUGBSide")+read("formUGBSoffit")} m`, cost };
+    $("formUGBOut").textContent = `Total Cost: ${fmt(cost)}`;
+    updateReport();
+  },
+  calcFormGB: () => {
+    const cost = read("formGBSide") * read("formGBPrice");
+    STATE.results["Formwork Ground Beam"] = { detail:`Side length: ${read("formGBSide")} m`, cost };
+    $("formGBOut").textContent = `Total Cost: ${fmt(cost)}`;
+    updateReport();
+  },
+  calcFormFound: () => {
+    const cost = read("formFoundGirth") * read("formFoundPrice");
+    STATE.results["Formwork Foundation"] = { detail:`Girth: ${read("formFoundGirth")} m`, cost };
+    $("formFoundOut").textContent = `Total Cost: ${fmt(cost)}`;
+    updateReport();
+  },
+  calcForm: () => {
+    const cost = read("formLength") * read("formWidth") * read("formPrice");
+    STATE.results["Formwork"] = { detail:`Area: ${(read("formLength")*read("formWidth")).toFixed(2)} m²`, cost };
+    $("formOut").textContent = `Total Cost: ${fmt(cost)}`;
+    updateReport();
+  },
+  calcCeil: () => {
+    const area = read("ceilLength") * read("ceilWidth");
+    const price = parseFloat($("ceilType").selectedOptions[0].dataset.price);
+    const cost = area * price;
+    STATE.results["Ceiling"] = { detail:`Area: ${area.toFixed(2)} m² (${ $("ceilType").value })`, cost };
+    $("ceilOut").textContent = `Area: ${area.toFixed(2)} m²\nTotal Cost: ${fmt(cost)}`;
+    updateReport();
+  },
+  calcFloor: () => {
+    const area = read("floorLength") * read("floorWidth");
+    const price = parseFloat($("floorType").selectedOptions[0].dataset.price);
+    const cost = area * price;
+    STATE.results["Floor"] = { detail:`Area: ${area.toFixed(2)} m² (${ $("floorType").value })`, cost };
+    $("floorOut").textContent = `Area: ${area.toFixed(2)} m²\nTotal Cost: ${fmt(cost)}`;
+    updateReport();
+  },
+  calcWallExt: () => {
+    const area = read("wallExtLength") * read("wallExtWidth");
+    const price = parseFloat($("wallExtType").selectedOptions[0].dataset.price);
+    const cost = area * price + read("wallExtDPM")+read("wallExtCoating")+read("wallExtPrice");
+    STATE.results["Wall External"] = { detail:`Area: ${area.toFixed(2)} m² (${ $("wallExtType").value })`, cost };
+    $("wallExtOut").textContent = `Area: ${area.toFixed(2)} m²\nTotal Cost: ${fmt(cost)}`;
+    updateReport();
+  },
+  calcWallInt: () => {
+    const area = read("wallIntLength") * read("wallIntWidth");
+    const price = parseFloat($("wallIntType").selectedOptions[0].dataset.price);
+    const cost = area * price + read("wallIntCoating")+read("wallIntDPM")+read("wallIntPrice");
+    STATE.results["Wall Internal"] = { detail:`Area: ${area.toFixed(2)} m² (${ $("wallIntType").value })`, cost };
+    $("wallIntOut").textContent = `Area: ${area.toFixed(2)} m²\nTotal Cost: ${fmt(cost)}`;
+    updateReport();
+  }
+};
+
+  // --- Bind calc buttons ---
+  Object.keys(calcs).forEach(id => {
+    $(id)?.addEventListener("click", () => {
+      try { calcs[id](); } 
+      catch(e){ alert("Error: " + e.message); }
+    });
+  });
+
+  // --- Bind toolbar buttons ---
+  document.querySelectorAll(".toolbar .btn").forEach(btn => {
+    btn.addEventListener("click", () => setMode("section"+btn.id.replace("btn","")));
+  });
+
+  delBtn.addEventListener("click", ()=> {
+    STATE.results = {};
+    $("report").innerHTML = "—";
+    $("totalCost").textContent = fmt(0);
+    $("updatedAt").textContent = "—";
+    projName.value = "";
+  });
+
+  // Update report to include project name
+  const oldUpdate = updateReport;
+  updateReport = function() {
+    oldUpdate();
+    if(projName.value.trim()){
+      $("report").insertAdjacentHTML("afterbegin", `<h4>Project: ${projName.value}</h4>`);
+    }
+  };
+});
+</script>
+
+
+</body>
+</html>
